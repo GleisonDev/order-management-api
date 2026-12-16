@@ -60,9 +60,17 @@ Este projeto é um sistema de Back-end completo que gerencia **Produtos**, **Cli
     ```
 
 2.  **Execute o Spring Boot** usando o wrapper do Maven:
-    ```bash
-    ./mvnw spring-boot:run
-    ```
+**Windows (PowerShell)**
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+**Linux ou macOS**
+
+```bash
+./mvnw spring-boot:run
+```
 
 3.  **Acesse a Documentação (Swagger/OpenAPI):**
     A aplicação estará rodando em `http://localhost:8080`. Para testar os endpoints, acesse:
