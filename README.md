@@ -55,8 +55,8 @@ Este projeto é um sistema de Back-end completo que gerencia **Produtos**, **Cli
 
 1.  **Clone o repositório** para a sua máquina local:
     ```bash
-    git clone [URL_DO_SEU_REPOSITORIO]
-    cd nome-do-seu-repositorio
+    git clone https://github.com/GleisonDev/order-management-api.git
+    cd order-management-api
     ```
 
 2.  **Execute o Spring Boot** usando o wrapper do Maven:
