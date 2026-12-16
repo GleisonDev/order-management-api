@@ -41,25 +41,26 @@ Este projeto é um sistema de Back-end completo que gerencia **Produtos**, **Cli
 | **Pedido** | `POST` | `/pedidos` | Cria pedido (diminui estoque e valida cliente). | `201 Created` / `400` |
 | **Pedido** | `GET` | `/pedidos/{id}` | Busca pedido por ID. | `200 OK` / `404` |
 | **Pedido** | `PATCH`| `/pedidos/{id}/status`| Atualiza o status (pode devolver estoque no CANCELADO).| `200 OK` / `400` |
-| **Pedido** | `DELETE`| `/pedidos/{id}` | Inativa o pedido (Soft Delete). | `204 No Content
+| **Pedido** | `DELETE`| `/pedidos/{id}` | Inativa o pedido (Soft Delete). | `204 No Content` |
 
 ---
 
 ## 🏃 Como Clonar e Rodar o Projeto
 
 ### Pré-requisitos
-* **JDK 17** ou superior instalado.
+* **JDK 17** ou superior instalado. O projeto inclui o **Maven Wrapper**, então não é necessário instalar o Maven separadamente.
 
 ### Passos de Execução
 
-1.  **Clone o repositório** para a sua máquina local:
-    ```bash
-    git clone https://github.com/GleisonDev/order-management-api.git
-    cd order-management-api
-    ```
+**Clone o repositório:**
 
-2.  **Execute o Spring Boot** usando o wrapper do Maven:
-   
+```bash
+git clone https://github.com/GleisonDev/order-management-api.git
+cd order-management-api
+```
+
+**Execute o Spring Boot usando o Maven Wrapper:**
+
 **Windows (PowerShell)**
 
 ```powershell
@@ -72,9 +73,45 @@ Este projeto é um sistema de Back-end completo que gerencia **Produtos**, **Cli
 ./mvnw spring-boot:run
 ```
 
-3.  **Acesse a Documentação (Swagger/OpenAPI):**
-    A aplicação estará rodando em `http://localhost:8080`. Para testar os endpoints, acesse:
-    [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+Com a aplicação rodando em `http://localhost:8080`, abra o [Swagger UI](http://localhost:8080/swagger-ui.html) para testar os endpoints.
+
+---
+
+## 🔎 Validação manual: pedidos e estoque
+
+Com a aplicação rodando, use o [Swagger UI](http://localhost:8080/swagger-ui.html) para testar a API e o [Console H2](http://localhost:8080/h2-console) para conferir os dados gravados.
+
+### Acessar o H2 pelo navegador
+
+Abra o [Console H2 no navegador](http://localhost:8080/h2-console), preencha os campos abaixo e clique em **Connect**.
+
+| Campo | Valor |
+| :--- | :--- |
+| **Driver Class** | `org.h2.Driver` |
+| **JDBC URL** | `jdbc:h2:mem:lanchonetebd` |
+| **User Name** | `sa` |
+| **Password** | Deixe em branco |
+
+Para listar as tabelas, execute:
+
+```sql
+SHOW TABLES;
+```
+
+No painel lateral, clique no nome de uma tabela para preencher a consulta e depois clique em **Run** para visualizar os registros.
+
+### Validar a baixa e a devolução de estoque
+
+Use os exemplos JSON da seção abaixo e substitua os IDs de exemplo pelos IDs retornados pela API.
+
+| Etapa | Ação no Swagger | Resultado esperado |
+| :--- | :--- | :--- |
+| 1. Preparar os dados | Cadastre um produto com **10 unidades** em `POST /produtos` e um cliente de teste em `POST /clientes`. | O produto aparece no H2 com estoque **10**. |
+| 2. Criar um pedido | Envie `POST /pedidos` com **2 unidades** do produto. | O pedido é criado (`201 Created`) e o estoque cai de **10 para 8** no H2. |
+| 3. Cancelar o pedido | Envie `PATCH /pedidos/{id}/status` com `{"novoStatus":"CANCELADO"}`, usando o ID retornado na etapa anterior. | O pedido fica com status `CANCELADO` e o estoque volta de **8 para 10**. |
+| 4. Testar estoque insuficiente | Tente criar um novo pedido de **11 unidades**. | A API retorna `400 Bad Request` e o estoque permanece em **10**. |
+
+> Use o H2 apenas para consultar os dados. Faça as alterações pelo Swagger para que as regras da API sejam executadas. O H2 é local e em memória: os registros de teste são perdidos ao reiniciar a aplicação.
 
 ---
 
@@ -84,7 +121,7 @@ Para facilitar os testes via Postman ou Swagger, seguem exemplos de *payloads* d
 
 ### 1. Cadastro de Produto (`POST /produtos`)
 
-Este *payload* deve ser enviado antes de testar o Pedido, para garantir que o `produtoId: 1` exista.
+Cadastre o produto antes de criar o pedido e anote o ID retornado.
 
 ```json
 {
@@ -96,7 +133,7 @@ Este *payload* deve ser enviado antes de testar o Pedido, para garantir que o `p
 ```
 ### 2. Cadastro de Cliente (`POST /clientes`)
 
-Este *payload* deve ser enviado antes de testar o Pedido, para garantir que o `clienteId: 1` exista.
+Cadastre um cliente de teste e anote o ID retornado.
 
 ```json
 {
@@ -108,7 +145,7 @@ Este *payload* deve ser enviado antes de testar o Pedido, para garantir que o `c
 
 ### 3. Cadastro de Pedido (Sucesso) (`POST /pedidos`)
 
-Este *payload* usa os IDs cadastrados acima
+Substitua `clienteId` e `produtoId` pelos IDs retornados nos cadastros.
 
 ```json
 {
@@ -124,7 +161,7 @@ Este *payload* usa os IDs cadastrados acima
 
 ### 4. Atualização de Status para CANCELADO (`PATCH /pedidos/{id}/status`)
 
-Este *payload* deve ser usado para cancelar um pedido (id = 1, por exemplo). Lembre-se que o cancelamento devolve o estoque ao produto.
+Use o ID retornado na criação do pedido. O cancelamento devolve as unidades ao estoque.
 
 ```json
 {
@@ -134,7 +171,7 @@ Este *payload* deve ser usado para cancelar um pedido (id = 1, por exemplo). Lem
 
 ### 5. Exemplo de Erro (Business Validation-Estoque)
 
-Se você tentar enviar este JSON, e o estoque do produtoId: 1 for 0, o sistema retornará 400 Bad Request com BusinessValidationException.
+Com 10 unidades em estoque, solicitar 11 deve retornar `400 Bad Request`. Use os IDs do cliente e do produto que você cadastrou.
 
 ```json
 {
@@ -142,7 +179,7 @@ Se você tentar enviar este JSON, e o estoque do produtoId: 1 for 0, o sistema r
   "itens": [
     {
       "produtoId": 1,
-      "quantidade": 1500
+      "quantidade": 11
     }
   ]
 }
