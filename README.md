@@ -49,7 +49,6 @@ Este projeto é um sistema de Back-end completo que gerencia **Produtos**, **Cli
 
 ### Pré-requisitos
 * **JDK 17** ou superior instalado.
-* **Maven** instalado.
 
 ### Passos de Execução
 
